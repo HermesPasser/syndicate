@@ -2,15 +2,15 @@ from typing import override
 
 from PyQt5 import QtCore, QtGui, QtWidgets, uic
 
-from item import Item
+from aggregator.model import Item
+from aggregator.service import FeedService
 from rss.model import FeedItem
-from syndicate import ChannelList, fetch_rss, parse_rss
 from ui.new_feed_dialog import NewFeedDialog
 from ui.system_tray import SystemTray
 
 
 class Window(QtWidgets.QMainWindow):
-    def __init__(self, feed: ChannelList, *args, **kwargs):
+    def __init__(self, feed: FeedService, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.feed = feed
         self.list_item_metadata: list[Item] = []
@@ -47,7 +47,8 @@ class Window(QtWidgets.QMainWindow):
     def _load_channel(self):
         self.tree_view_channels.clear()
         self.channel_list_metadata = [
-            (id, title) for id, title in self.feed.channel_id_and_title
+            (subscription.id, subscription.name)
+            for subscription in self.feed.subscriptions()
         ]
         for _, title in self.channel_list_metadata:
             self._add_channel(title)
@@ -57,15 +58,15 @@ class Window(QtWidgets.QMainWindow):
             self._load_feed(first_channel_id)
 
             if len(self.list_item_metadata) > 0:
-                self._set_content(self.list_item_metadata[0].item.description)
+                self._set_content(self.list_item_metadata[0].feed_item.description)
 
     def _load_feed(self, channel_id):
         # TODO: pass which tab, so it now were should load
         # when we add multiple tabs support
         self.list_item.clear()
-        self.list_item_metadata = self.feed.get_feed(channel_id)
+        self.list_item_metadata = self.feed.items(channel_id)
         for item in self.list_item_metadata:
-            self._add_list_item(item.item.title, not item.read)
+            self._add_list_item(item.feed_item.title, not item.read)
 
     def _on_new_item_added(self, item: FeedItem):
         # NOTE: not wise to call _load_feed yet since
@@ -94,7 +95,7 @@ class Window(QtWidgets.QMainWindow):
 
     def _set_item_status(self, item, metaitem: Item, is_read: bool):
         """Update the read mark in the engine and in the UI"""
-        self.feed.mark_feed_item_as(metaitem, is_read)
+        self.feed.mark(metaitem, is_read)
 
         if is_read:
             self._mark_list_item_read(item)
@@ -141,9 +142,9 @@ class Window(QtWidgets.QMainWindow):
         qt_item = self.list_item.currentItem()
         title = qt_item.text()
 
-        item = next(i for i in self.list_item_metadata if i.item.title == title)
+        item = next(i for i in self.list_item_metadata if i.feed_item.title == title)
 
-        self._set_content(item.item.description)
+        self._set_content(item.feed_item.description)
         # FIXME: clicking is not responsive since the listwidgetitem style
         # does not consistently changes all times, whitch make it confusing
         self._set_item_status(qt_item, item, not item.read)
@@ -153,14 +154,16 @@ class Window(QtWidgets.QMainWindow):
         self.new_feed_dialog.show()
 
     def _save_clicked(self):
-        self.feed.save()
+        # This nerver worked and every change IT IS saved
+        # TODO: decide if we want do/redo/save
+        pass
 
     def _mark_read_clicked(self):
         items = self.list_item.selectedItems()
         for item in items:
             # not the ideal way but i can't get the indexes of all selected items
             metaitem = next(
-                i for i in self.list_item_metadata if i.item.title == item.text()
+                i for i in self.list_item_metadata if i.feed_item.title == item.text()
             )
             self._set_item_status(item, metaitem, True)
 
@@ -182,9 +185,7 @@ class Window(QtWidgets.QMainWindow):
         # parse_rss(text, 'https://mundopodcast.com.br/feed/', url)
 
     def _look_for_updates(self):
-        urls = self.feed.channel_links
-        for url in urls:
-            parse_rss(self.feed, fetch_rss(url), url)
+        self.feed.refresh_all()
 
     def _add_channel(self, text):
         # TODO: this snippet will be used to set up folders

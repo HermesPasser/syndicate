@@ -45,6 +45,7 @@ class RssParserTest(RssParserBaseTest):
             </rss>
         """).parse()
 
+        assert given and given.image
         self.assertEqual(given.image.url, "https://www.test.test/images/logo.gif")
         self.assertEqual(given.image.title, "Image title")
         self.assertEqual(given.image.link, "https://www.test.test/")
@@ -72,6 +73,7 @@ class RssParserTest(RssParserBaseTest):
             </rss>
         """).parse()
 
+        assert given and given.image
         self.assertEqual(given.image.url, "https://www.test.test/images/logo.gif")
         self.assertEqual(given.image.title, "Image title")
         self.assertEqual(given.image.link, "https://www.test.test/")
@@ -97,6 +99,7 @@ class RssParserTest(RssParserBaseTest):
             </rss>
         """).parse()
 
+        assert given and given.text_input
         self.assertEqual(given.text_input.name, "Name")
         self.assertEqual(given.text_input.title, "Title")
         self.assertEqual(given.text_input.link, "https://test.test/foo")

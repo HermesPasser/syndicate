@@ -2,13 +2,12 @@ import sys
 
 from PyQt5.QtWidgets import QApplication
 
-from syndicate import ChannelList
+from syndicate import open_feed_service
 from ui.window import Window
 
 
 def main():
-    feed = ChannelList()
-    feed.open()
+    feed = open_feed_service()
     app = QApplication(sys.argv)
     win = Window(feed)
     win.show()

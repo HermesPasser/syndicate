@@ -3,7 +3,7 @@ from typing import NamedTuple
 
 
 class Category(NamedTuple):
-    domain: str  # str or URL
+    domain: str | None  # str or URL; None when the attribute is absent
     name: str
 
 
@@ -33,7 +33,7 @@ class Cloud(NamedTuple):
     register_procedure: str
     protocol: str
     domain: str
-    path: int
+    path: str
     port: int
 
 

@@ -2,11 +2,11 @@ import xml.etree.ElementTree as ET
 
 from PyQt5 import QtCore, QtWidgets, uic
 
-import syndicate
-
+from aggregator.fetch import fetch_rss
+from aggregator.service import FeedService, SubscriptionExistsError
 
 class NewFeedDialog(QtWidgets.QDialog):
-    def __init__(self, feed: syndicate.ChannelList, *args, **kwargs):
+    def __init__(self, feed: FeedService, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self._initialize_component()
         self.xml_text = ""
@@ -35,12 +35,17 @@ class NewFeedDialog(QtWidgets.QDialog):
             # files are huge
             # FIXME: add an option to not be notified if a new item added
             # since this will add a lot of items
-            syndicate.parse_rss(self.feed, self.xml_text, url, title, notify=True)
+            try:
+                self.feed.add_subscription(
+                    url, title or None, xml=self.xml_text, notify=True
+                )
+            except SubscriptionExistsError:
+                pass
 
     def _load_clicked(self):
         url = self.edit_url.text()
         try:
-            self.xml_text = syndicate.fetch_rss(url)
+            self.xml_text = fetch_rss(url)
             root = ET.fromstring(self.xml_text)
         except Exception as e:
             # TODO: make proper error handling for better messages
