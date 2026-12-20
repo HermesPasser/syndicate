@@ -1,16 +1,14 @@
 import datetime
-import urllib.request as req
-from pathlib import Path
+from os import PathLike
 import sqlite3
-import certifi
-import copy
-import json
 import uuid
-import re
+from pathlib import Path
+
 import dateutil
 import requests
 
 from rss.parser import RssParser
+
 
 def uuid_from_url(url):
     return str(uuid.uuid3(uuid.NAMESPACE_URL, url))
@@ -41,7 +39,7 @@ DB_FOLDER.mkdir(exist_ok=True)
 
 # FIXME: folder need to be created
 class ChannelList:
-    def __init__(self, db_file_name=DB_FILE):
+    def __init__(self, db_file_name:str | PathLike=DB_FILE):
         self.db_file = db_file_name
         self.conn = sqlite3.connect(self.db_file)
         self.cursor = self.conn.cursor()
@@ -208,7 +206,7 @@ def mili_to_date(float):
 def str_date_to_mili(str_date: str) -> int:
     """Construct a POSIX timestamp from a date string."""
     try:
-        return int(dateutil.parser.parse((str_date)).timestamp())
+        return int(dateutil.parser.parse(str_date).timestamp())
     except ValueError as ex:
         print("str_date_to_mili:", str_date, ex)
         return 0
