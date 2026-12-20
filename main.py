@@ -1,7 +1,9 @@
-from ui.window import Window
-from PyQt5.QtWidgets import QApplication
-from syndicate import ChannelList
 import sys
+
+from PyQt5.QtWidgets import QApplication
+
+from syndicate import ChannelList
+from ui.window import Window
 
 
 def main():

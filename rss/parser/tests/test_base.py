@@ -1,8 +1,5 @@
 import unittest
-from pathlib import Path
 from pprint import pformat
-from rss import model
-from rss.parser import RssParser
 
 
 class RssParserBaseTest(unittest.TestCase):

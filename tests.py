@@ -1,7 +1,8 @@
 import unittest
-from syndicate import ChannelList, uuid_from_url
+
 from rss.parser.tests.test_document import *
 from rss.parser.tests.test_item import *
+from syndicate import ChannelList, uuid_from_url
 
 
 class ChannelListTest(unittest.TestCase):
@@ -13,10 +14,6 @@ class ChannelListTest(unittest.TestCase):
 
     def tearDown(self):
         self.feed.close()
-
-    def test_add_channel(self):
-        test_url = "test url"
-        self.feed.add_channel("test channel", test_url)
 
     def test_add_channel(self):
         test_url = "test url"

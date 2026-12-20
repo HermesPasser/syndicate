@@ -1,9 +1,9 @@
 from dateutil import parser as dateutil_parser
-from xml_parser.parser import XmlParser
-from rss import model
-from rss.parser.item import RssItemParser
-from rss.parser.category import RssCategoryParser
 
+from rss import model
+from rss.parser.category import RssCategoryParser
+from rss.parser.item import RssItemParser
+from xml_parser.parser import XmlParser
 
 # https://www.rssboard.org/rss-specification, https://www.w3schools.com/xml/xml_rss.asp
 

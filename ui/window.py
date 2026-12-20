@@ -1,11 +1,12 @@
-import os
-from PyQt5 import Qt, QtCore, QtGui, QtWidgets, uic
+from typing import override
+
+from PyQt5 import QtCore, QtGui, QtWidgets, uic
+
+from syndicate import fetch_rss, parse_rss
 from ui.new_feed_dialog import NewFeedDialog
 from ui.system_tray import SystemTray
-from syndicate import fetch_rss, parse_rss
 
-
-class Window(Qt.QMainWindow):
+class Window(QtWidgets.QMainWindow):
     def __init__(self, feed, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.feed = feed
@@ -32,7 +33,7 @@ class Window(Qt.QMainWindow):
         self.new_feed_dialog.finished.connect(lambda: self._refresh_clicked())
         self.tray = SystemTray()
         self.tray.open_action.triggered.connect(self.show)
-        self.tray.exit_action.triggered.connect(self.close)
+        self.tray.exit_action.triggered.connect(self._exit_clicked)
         self.timer = QtCore.QTimer(self)
         # self.timer.timeout.connect(self._look_for_updates)
 
@@ -81,7 +82,7 @@ class Window(Qt.QMainWindow):
         font = comp.font()
         font.setItalic(italic)
         font.setWeight(weight)
-        comp.setData(QtCore.Qt.FontRole, font)
+        comp.setData(QtCore.Qt.ItemDataRole.FontRole, font)
 
     # TODO: refactor this class and remove this and its counterpart
     def _mark_list_item_unread(self, item):
@@ -114,16 +115,20 @@ class Window(Qt.QMainWindow):
 
         self.list_item.addItem(item)
 
-    def hideEvent(self, e):
+    def _exit_clicked(self):
+        self.close()
+
+    @override
+    def hideEvent(self, a0: QtGui.QHideEvent | None):
         self._prev_rect = self.geometry()
-        super().hideEvent(e)
+        super().hideEvent(a0)
         self.tray.show()
         self.hide()
 
     def show(self):
         super().show()
         self.tray.hide()
-        self.setWindowState(QtCore.Qt.WindowMaximized)
+        self.setWindowState(QtCore.Qt.WindowState.WindowMaximized)
 
         if self._prev_rect is not None:
             self.move(self._prev_rect.x(), self._prev_rect.x())

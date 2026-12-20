@@ -1,9 +1,11 @@
-from PyQt5 import Qt, QtCore, uic
 import xml.etree.ElementTree as ET
+
+from PyQt5 import QtCore, QtWidgets, uic
+
 import syndicate
 
 
-class NewFeedDialog(Qt.QDialog):
+class NewFeedDialog(QtWidgets.QDialog):
     def __init__(self, feed, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self._initialize_component()
@@ -12,7 +14,7 @@ class NewFeedDialog(Qt.QDialog):
 
     def _initialize_component(self):
         uic.loadUi("ui/new_feed_dialog.ui", self)
-        self.setWindowFlags(self.windowFlags() & ~QtCore.Qt.WindowContextHelpButtonHint)
+        self.setWindowFlag(QtCore.Qt.WindowType.WindowContextHelpButtonHint, False)
         self.setFixedSize(self.width(), self.height())
         self.button_load.clicked.connect(lambda: self._load_clicked())
         self.accepted.connect(lambda: self._ok_clicked())
