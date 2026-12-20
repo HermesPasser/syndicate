@@ -1,5 +1,6 @@
 import unittest
 
+from aggregator.test_cli import *
 from aggregator.tests.test_repository import *
 from aggregator.tests.test_schema import *
 from aggregator.tests.test_service import *
